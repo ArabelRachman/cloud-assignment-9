@@ -4,7 +4,7 @@ import socket
 import json
 import time
 import sys
-import bz2
+
 def main(filename):
     s = socket.socket()
     TCP_IP = "localhost"
@@ -13,24 +13,27 @@ def main(filename):
     s.listen(1)
     print("Wait here for TCP connection ...")
     conn, addr = s.accept()
-    print("Connected, lets go get send some data.")
+    print("Connected, lets go get tweets.")
     counter = 0
     # Open file
     with open(filename, "r") as fileHandler:
         # Read each line in loop
         for line in fileHandler:
             counter += 1
-            # Sleep for some time to not send too much data!
+            # Sleep for some time
             time.sleep(0.10)
-            # as an example we send here just the line text.
-            tweet_text = line.encode('utf-8')
-            conn.send(tweet_text)
+            
+            # conn.send(line)
+            # Send the full JSON line instead of just the text
+            tweet_json = line.strip().encode('utf-8')
+            conn.send(tweet_json + b'\n')  # Add newline to delimit tweets
             if(counter % 100 == 0):
                 print(counter)
+                # print(tweet_text)
         s.close()
 
 if __name__ == "__main__":
     if len(sys.argv) < 2 :
-        print("Usage: send_text_from_file.py <file> ", file=sys.stderr)
+        print("Usage: Tweets_Send_From_File.py <file> ", file=sys.stderr)
         exit(-1)
     main(sys.argv[1])
